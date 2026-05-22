@@ -1,5 +1,7 @@
 package mapslice
 
+import "fmt"
+
 // UniqueNames возвращает слайс той же длины, что и names, в котором каждое
 // имя уникально. Имена обрабатываются по порядку слева направо:
 //
@@ -22,5 +24,30 @@ package mapslice
 func UniqueNames(names []string) []string {
 	// TODO: реализовать через map[string]int (имя -> следующий k для пробы)
 	// и слайс результата той же длины, что и names
-	return nil
+	result := make([]string, 0, len(names))
+	nextK := make(map[string]int)
+
+	for _, name := range names {
+		if _, occupied := nextK[name]; !occupied {
+			result = append(result, name)
+			nextK[name] = 1
+			continue
+		}
+
+		k := nextK[name]
+		for {
+			newName := fmt.Sprintf("%s(%d)", name, k)
+
+			if _, occupied := nextK[newName]; !occupied {
+				result = append(result, newName)
+				nextK[name] = k + 1
+				nextK[newName] = 1
+				break
+			}
+
+			k++
+		}
+	}
+
+	return result
 }

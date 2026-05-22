@@ -6,5 +6,12 @@ package mapslice
 // слайса возвращает пустой (не nil) map.
 func GroupByLength(words []string) map[int][]string {
 	// TODO: реализовать через map[int][]string, аккумулируя строки по len(word)
-	return nil
+	result := make(map[int][]string)
+
+	for _, word := range words {
+		length := len(word)
+		result[length] = append(result[length], word)
+	}
+
+	return result
 }
