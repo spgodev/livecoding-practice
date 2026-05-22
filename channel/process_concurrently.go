@@ -1,5 +1,7 @@
 package channel
 
+import "sync"
+
 // ProcessConcurrently применяет fn к каждому элементу items параллельно,
 // используя до workers горутин одновременно. Возвращает срез той же длины,
 // что и items, причём result[i] == fn(items[i]).
@@ -15,16 +17,16 @@ package channel
 //   - Если workers <= 0, используется ровно один воркер.
 //
 // Подсказка по реализации:
-//   1) аллоцировать result := make([]int, len(items)) — тогда воркеры пишут
-//      result[idx] = fn(items[idx]) и порядок сохраняется «бесплатно»;
-//   2) сделать канал заданий, в который основной горутиной отправляются
-//      индексы (или пары {idx, val});
-//   3) запустить workers горутин, каждая читает задания из канала через
-//      for range до закрытия;
-//   4) после отправки всех заданий закрыть канал заданий;
-//   5) дождаться завершения всех воркеров — через sync.WaitGroup либо
-//      через done-канал, в который каждый воркер пишет один раз по
-//      завершении.
+//  1. аллоцировать result := make([]int, len(items)) — тогда воркеры пишут
+//     result[idx] = fn(items[idx]) и порядок сохраняется «бесплатно»;
+//  2. сделать канал заданий, в который основной горутиной отправляются
+//     индексы (или пары {idx, val});
+//  3. запустить workers горутин, каждая читает задания из канала через
+//     for range до закрытия;
+//  4. после отправки всех заданий закрыть канал заданий;
+//  5. дождаться завершения всех воркеров — через sync.WaitGroup либо
+//     через done-канал, в который каждый воркер пишет один раз по
+//     завершении.
 //
 // Пример:
 //
@@ -33,5 +35,38 @@ package channel
 //	// -> [1, 4, 9, 16]
 func ProcessConcurrently(items []int, workers int, fn func(int) int) []int {
 	// TODO: реализовать worker pool с сохранением порядка результатов
-	return nil
+	if len(items) == 0 {
+		return []int{}
+	}
+	if workers <= 0 {
+		workers = 1
+	}
+	if workers > len(items) {
+		workers = len(items)
+	}
+
+	result := make([]int, len(items))
+	jobs := make(chan int)
+
+	var wg sync.WaitGroup
+
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+
+		go func() {
+			defer wg.Done()
+
+			for v := range jobs {
+				result[v] = fn(items[v])
+			}
+		}()
+	}
+	for v := range items {
+		jobs <- v
+	}
+	close(jobs)
+
+	wg.Wait()
+
+	return result
 }

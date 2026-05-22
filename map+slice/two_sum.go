@@ -6,5 +6,17 @@ package mapslice
 // возвращается любая корректная.
 func TwoSum(nums []int, target int) []int {
 	// TODO: реализовать за O(n) через map[int]int (значение -> индекс)
+	seen := make(map[int]int)
+
+	for j, v := range nums {
+		need := target - v
+
+		if i, ok := seen[need]; ok {
+			return []int{i, j}
+		}
+
+		seen[v] = j
+	}
+
 	return nil
 }

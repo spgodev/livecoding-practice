@@ -6,5 +6,12 @@ package mapslice
 // map.
 func WordFrequency(words []string) map[string]int {
 	// TODO: реализовать через map[string]int, проходя по слайсу words
-	return nil
+	result := make(map[string]int)
+	if len(words) == 0 {
+		return result
+	}
+	for _, word := range words {
+		result[word]++
+	}
+	return result
 }

@@ -24,5 +24,17 @@ import "time"
 //	}, time.Second, -1)
 //	// fn не уложилась в секунду -> res == -1
 func RunWithTimeout(fn func() int, timeout time.Duration, defaultVal int) int {
-	return 0
+	resultCh := make(chan int, 1)
+
+	go func() {
+		resultCh <- fn()
+	}()
+
+	select {
+	case result := <-resultCh:
+		return result
+	case <-time.After(timeout):
+		return defaultVal
+	}
+
 }

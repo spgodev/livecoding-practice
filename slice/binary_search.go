@@ -1,5 +1,7 @@
 package slice
 
+import "slices"
+
 // Сделать 2 решения: BinarySearch реализовать самому и выквать стандартный из go библиотеки
 
 // BinarySearch ищет target в отсортированном по возрастанию слайсе src
@@ -21,5 +23,32 @@ package slice
 func BinarySearch(src []int, target int) int {
 	// TODO: реализовать бинарный поиск через два указателя lo, hi
 	// и mid = lo + (hi-lo)/2 (так избегаем переполнения)
+	if len(src) == 0 {
+		return -1
+	}
+	if target < src[0] || target > src[len(src)-1] {
+		return -1
+	}
+	lo, hi := 0, len(src)-1
+	for lo <= hi {
+		mid := lo + (hi-lo)/2
+		if src[mid] == target {
+			return mid
+		}
+		if src[mid] > target {
+			hi = mid - 1
+		} else {
+			lo = mid + 1
+		}
+	}
 	return -1
+}
+
+func BinarySearchStd(src []int, target int) int {
+	index, found := slices.BinarySearch(src, target)
+	if !found {
+		return -1
+	}
+
+	return index
 }

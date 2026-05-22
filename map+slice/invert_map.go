@@ -7,5 +7,13 @@ package mapslice
 // входного map возвращает пустой (не nil) map.
 func InvertMap(m map[string]int) map[int][]string {
 	// TODO: реализовать через проход по m и аккумуляцию ключей в map[int][]string
-	return nil
+	result := map[int][]string{}
+	if m == nil {
+		m = make(map[string]int)
+		return result
+	}
+	for k, v := range m {
+		result[v] = append(result[v], k)
+	}
+	return result
 }
